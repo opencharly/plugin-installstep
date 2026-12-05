@@ -4,11 +4,11 @@ plugin-installstep:
             Compiled-in DUAL-PLACEMENT charly class:step plugin serving the BUILD-context OpEmit
             leg for the compiler-emitted builtin InstallStep kinds. Two sub-categories: the PURE
             kinds (C1.1) — file, shell-hook, shell-snippet, service-packaged, service-custom,
-            repo-change, apk-install, plus the no-op-emit reboot (C1.6) — whose fragment is pure
+            repo-change, plus the no-op-emit reboot (C1.6) — whose fragment is pure
             string formatting from the compiler-produced spec.InstallStepView (the SAME view the
             deploy walk consumes), so the plugin returns the pod-overlay Containerfile fragment
-            directly from OpEmit (apk-install and reboot declare Emits=false and return an empty
-            fragment — an image build installs no apk / reboots nothing); and the HOST-COUPLED
+            directly from OpEmit (reboot declares Emits=false and returns an empty
+            fragment — an image build reboots nothing); and the HOST-COUPLED
             system-packages (C1.2) + builder (C1.3) + local-pkg-install (C1.4) + op (C1.5) kinds,
             whose build-context render needs box/candy/distro/builder STRUCTURE a bare step view
             cannot carry. Rather than calling back a host-side renderer, this plugin fetches the
@@ -42,7 +42,6 @@ plugin-installstep:
                 - step:service-packaged
                 - step:service-custom
                 - step:repo-change
-                - step:apk-install
                 - step:reboot
                 - step:system-packages
                 - step:builder

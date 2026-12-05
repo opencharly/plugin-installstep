@@ -3,12 +3,12 @@
 // sub-categories, distinguished by whether the OpEmit render needs the resolved-project structure:
 //
 //   - PURE (C1.1) — file, shell-hook, shell-snippet, service-packaged, service-custom,
-//     repo-change, apk-install, reboot. Each render is pure string formatting from the compiler-produced
+//     repo-change, reboot. Each render is pure string formatting from the compiler-produced
 //     spec.InstallStepView (the SAME serializable view the deploy walk consumes), so the plugin
 //     needs no project structure — it returns the Containerfile fragment directly from OpEmit.
-//     apk-install (C1.1) and reboot (C1.6) are the NO-OP-emit members: both declare Emits=false and
-//     return an empty fragment (an image build reboots nothing / installs no apk); reboot's real
-//     effect is its DEPLOY leg (the host-side guest reboot over RunHostStep), unchanged by this plugin.
+//     reboot (C1.6) is the NO-OP-emit member: it declares Emits=false and returns an empty
+//     fragment (an image build reboots nothing); reboot's real effect is its DEPLOY leg (the
+//     host-side guest reboot over RunHostStep), unchanged by this plugin.
 //   - HOST-COUPLED (C1.2/C1.3/C1.4/C1.5) — system-packages, builder, local-pkg-install, and op. Their
 //     build-context render needs the box/candy/distro/builder STRUCTURE a bare InstallStepView cannot
 //     carry (system-packages: the box's resolved DistroDef; builder: the box's BuilderConfig + the
@@ -92,8 +92,7 @@ const (
 	wordServicePackaged = "service-packaged"
 	wordServiceCustom   = "service-custom"
 	wordRepoChange      = "repo-change"
-	wordApkInstall      = "apk-install"
-	// wordReboot (C1.6) is PURE + NO-OP-emit like apk-install: its build fragment is empty
+	// wordReboot (C1.6) is PURE + NO-OP-emit: its build fragment is empty
 	// (an image build reboots nothing), so it declares Emits=false and never reaches emitHostCoupled.
 	wordReboot = "reboot"
 	// wordSystemPackages (C1.2), wordBuilder (C1.3), wordLocalPkgInstall (C1.4), and wordOp (C1.5)
@@ -132,8 +131,8 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 
 // NewMeta advertises the class:step capabilities, each with its declared StepContract, via
 // sdk.NewMeta → BuildCapabilities. Only Emits is load-bearing here: the host's pod-overlay
-// deploykit.OCITarget consults it to decide whether to Invoke OpEmit (true) or skip (false, apk-install /
-// reboot). Scope/Venue/Gate are nominal — these kinds' deploy leg is sdk/kit.WalkPlans, which
+// deploykit.OCITarget consults it to decide whether to Invoke OpEmit (true) or skip (false, reboot).
+// Scope/Venue/Gate are nominal — these kinds' deploy leg is sdk/kit.WalkPlans, which
 // reads the per-instance view.Scope/Venue computed on the concrete step, so the static contract's
 // Scope/Venue/Gate are never consulted. The HOST-COUPLED system-packages (C1.2) + builder (C1.3) +
 // local-pkg-install (C1.4) + op (C1.5) Emits=true too — their OpEmit renders directly against the
@@ -154,14 +153,13 @@ func NewMeta() pb.PluginMetaServer {
 			emit(wordServicePackaged, true),
 			emit(wordServiceCustom, true),
 			emit(wordRepoChange, true),
-			emit(wordApkInstall, false),
 			emit(wordReboot, false),
 			emit(wordSystemPackages, true),
 			emit(wordBuilder, true),
 			emit(wordLocalPkgInstall, true),
 			emit(wordOp, true),
 			// extract (C1.7) is deploy-only (the container build emits extract stages directly,
-			// never an ExtractStep), so Emits=false like apk-install/reboot.
+			// never an ExtractStep), so Emits=false like reboot.
 			emit(wordExtract, false),
 			// oci-dispatch (K5-A item 2) always attempts to emit — the per-target Emits gate lives
 			// INSIDE the dispatch (dispatchClassStep consults the TARGET's own declared contract via
@@ -601,16 +599,11 @@ func renderFragment(word string, v spec.InstallStepView) (string, error) {
 		return renderServiceCustom(v), nil
 	case wordRepoChange:
 		return renderRepoChange(v), nil
-	case wordApkInstall:
-		// apk-install declares Emits=false, so the host never invokes OpEmit for it (no device at
-		// image-build time; the android deploy preresolver reads the step at deploy). Kept for
-		// completeness — returns an empty fragment.
-		return "", nil
 	case wordReboot:
 		// reboot (C1.6) declares Emits=false, so the host never invokes OpEmit for it (an image
 		// build reboots nothing). Its real effect is the DEPLOY leg: the host reboots a charly-owned
 		// VM guest + waits for the boot_id change over RunHostStep (rebootVenueAndWait), unchanged by
-		// this plugin. Kept for completeness — returns an empty fragment (mirrors apk-install).
+		// this plugin. Kept for completeness — returns an empty fragment.
 		return "", nil
 	default:
 		return "", fmt.Errorf("plugin-installstep: unknown step word %q", word)

@@ -15,16 +15,15 @@ dispatches through its own `class:step` plugin.
 |---|---|
 | `step:file`, `step:shell-hook`, `step:shell-snippet` | pure Containerfile-fragment renderers |
 | `step:service-packaged`, `step:service-custom`, `step:repo-change` | pure Containerfile-fragment renderers |
-| `step:apk-install`, `step:reboot`, `step:extract` | declared `Emits=false` (no build fragment) |
+| `step:reboot`, `step:extract` | declared `Emits=false` (no build fragment) |
 | `step:system-packages`, `step:builder`, `step:local-pkg-install`, `step:op` | host-coupled `OpEmit` renderers |
 | `step:oci-dispatch` | the full core provider-registry dispatch for ANY step kind |
 
 ## The two legs
 
 - **PURE kinds** render their fragment by string formatting from the
-  compiler-produced `spec.InstallStepView`. `apk-install`, `reboot`, and
-  `extract` are the no-op-emit members (an image build installs no apk / reboots
-  nothing; `extract` is deploy-only).
+  compiler-produced `spec.InstallStepView`. `reboot` and `extract` are the
+  no-op-emit members (an image build reboots nothing; `extract` is deploy-only).
 - **HOST-COUPLED kinds** (`system-packages`, `builder`, `local-pkg-install`,
   `op`) render directly against the resolved-project envelope — fetched ONCE per
   project dir via `InvokeProvider("build","project")` and cached.

@@ -101,7 +101,7 @@ func dispatchClassStep(ctx context.Context, exec *sdk.Executor, word string, pay
 		return "", fmt.Errorf("oci-dispatch: class:step provider %q not connected at build time", word)
 	}
 	if contract == nil || !contract.Emits {
-		// A deploy-only step (like apk on an image build): recorded, not baked.
+		// A deploy-only or no-op-emit step (extract, reboot): recorded, not baked.
 		return "", nil
 	}
 	return invokeOpEmitFragment(ctx, exec, "step", word, payload, env, allowEmpty)
