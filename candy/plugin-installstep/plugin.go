@@ -325,7 +325,11 @@ func getGenerator(ctx context.Context, exec *sdk.Executor, dir string, devLocalP
 	if cached, ok := genCache.Load(dir); ok {
 		return cached.(*deploykit.Generator), nil
 	}
-	reqJSON, err := json.Marshal(spec.ResolvedProjectRequest{Dir: dir, ExtraCandyRefs: extraCandyRefs})
+	rr, err := projectRequest(dir, devLocalPkg, extraCandyRefs)
+	if err != nil {
+		return nil, err
+	}
+	reqJSON, err := json.Marshal(rr)
 	if err != nil {
 		return nil, fmt.Errorf("marshal resolved-project request: %w", err)
 	}
@@ -345,6 +349,18 @@ func getGenerator(ctx context.Context, exec *sdk.Executor, dir string, devLocalP
 	// harmlessly (both are equivalent snapshots of the same resolved-project envelope).
 	genCache.Store(dir, dg)
 	return dg, nil
+}
+
+// projectRequest is the resolved-project request a render's Generator is built from: dir, its
+// add_candy: refs, and for a check instance (devLocalPkg) the charly-packaging node of the running
+// charly's release (deploykit.CheckInstanceRefs, D-CHK-4) — the node
+// deploykit.NewRenderGeneratorFromProject looks up in the envelope to install the build under test.
+func projectRequest(dir string, devLocalPkg bool, extraCandyRefs []spec.ExtraCandyRef) (spec.ResolvedProjectRequest, error) {
+	refs, err := deploykit.CheckInstanceRefs(extraCandyRefs, devLocalPkg)
+	if err != nil {
+		return spec.ResolvedProjectRequest{}, err
+	}
+	return spec.ResolvedProjectRequest{Dir: dir, ExtraCandyRefs: refs}, nil
 }
 
 // candyByName resolves a candy by its INTRINSIC bare name against dg.Candies — the plugin-side
@@ -523,10 +539,9 @@ func emitBuilder(dg *deploykit.Generator, view spec.InstallStepView, env spec.Bu
 // emitLocalPkgInstall renders the LocalPkgInstall InstallStep's BUILD-context Containerfile
 // fragment: reconstruct the concrete step from the wire view, then call
 // deploykit.RenderLocalPkgImageInstall — a PURE function of its step argument (no project
-// structure needed at all): a PRODUCTION box DOWNLOADS the published release, a DISPOSABLE bed
-// BUILDS the in-development package and COPYs it in (env.DevLocalPkg); a distro with no
-// localpkg-capable format (LocalPkg==nil) renders nothing. The overlay/deploy path never sets
-// DevLocalPkg, so the pod-overlay build-emit takes the production leg.
+// structure needed at all). Only a check instance compiles this step (D-CHK-4), so the render
+// always builds the build under test from the running binary and COPYs it in; a distro with no
+// localpkg-capable format (LocalPkg==nil) renders nothing.
 func emitLocalPkgInstall(view spec.InstallStepView, env spec.BuildEnv) (string, error) {
 	step, err := deploykit.StepFromView(view)
 	if err != nil {
@@ -536,7 +551,7 @@ func emitLocalPkgInstall(view spec.InstallStepView, env spec.BuildEnv) (string, 
 	if !ok {
 		return "", fmt.Errorf("plugin-installstep: view kind %q is not a LocalPkgInstallStep", view.Kind)
 	}
-	return deploykit.RenderLocalPkgImageInstall(s, env.DevLocalPkg, nil, env.ImageBuildDir, env.Image)
+	return deploykit.RenderLocalPkgImageInstall(s, nil, env.ImageBuildDir, env.Image)
 }
 
 // emitOp renders the Op InstallStep's BUILD-context Containerfile fragment: reconstruct the
