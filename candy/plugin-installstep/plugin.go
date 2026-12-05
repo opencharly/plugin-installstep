@@ -131,7 +131,8 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 
 // NewMeta advertises the class:step capabilities, each with its declared StepContract, via
 // sdk.NewMeta → BuildCapabilities. Only Emits is load-bearing here: the host's pod-overlay
-// deploykit.OCITarget consults it to decide whether to Invoke OpEmit (true) or skip (false, reboot). Scope/Venue/Gate are nominal — these kinds' deploy leg is sdk/kit.WalkPlans, which
+// deploykit.OCITarget consults it to decide whether to Invoke OpEmit (true) or skip (false, reboot).
+// Scope/Venue/Gate are nominal — these kinds' deploy leg is sdk/kit.WalkPlans, which
 // reads the per-instance view.Scope/Venue computed on the concrete step, so the static contract's
 // Scope/Venue/Gate are never consulted. The HOST-COUPLED system-packages (C1.2) + builder (C1.3) +
 // local-pkg-install (C1.4) + op (C1.5) Emits=true too — their OpEmit renders directly against the
