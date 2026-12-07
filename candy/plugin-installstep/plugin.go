@@ -69,8 +69,6 @@ import (
 //go:embed schema/*.cue
 var schemaFS embed.FS
 
-const calver = "2026.203.0900"
-
 // opEmit mirrors charly's OpEmit selector ("emit"); opExecute mirrors charly's OpExecute
 // selector ("execute"). This plugin serves BOTH legs of the compiler-emitted InstallStep
 // kinds: the BUILD-context emit leg (OpEmit — the pod-overlay Containerfile fragment) AND the
@@ -145,27 +143,26 @@ func NewMeta() pb.PluginMetaServer {
 			StepContract: &sdk.StepContract{Scope: spec.ScopeSystem, Venue: 0, Gate: "", Emits: emits},
 		}
 	}
-	return sdk.NewMeta(calver,
-		[]sdk.ProvidedCapability{
-			emit(wordFile, true),
-			emit(wordShellHook, true),
-			emit(wordShellSnippet, true),
-			emit(wordServicePackaged, true),
-			emit(wordServiceCustom, true),
-			emit(wordRepoChange, true),
-			emit(wordReboot, false),
-			emit(wordSystemPackages, true),
-			emit(wordBuilder, true),
-			emit(wordLocalPkgInstall, true),
-			emit(wordOp, true),
-			// extract (C1.7) is deploy-only (the container build emits extract stages directly,
-			// never an ExtractStep), so Emits=false like reboot.
-			emit(wordExtract, false),
-			// oci-dispatch (K5-A item 2) always attempts to emit — the per-target Emits gate lives
-			// INSIDE the dispatch (dispatchClassStep consults the TARGET's own declared contract via
-			// DescribeProvider), not on this wrapper capability itself.
-			emit(wordOCIDispatch, true),
-		},
+	return sdk.NewMeta([]sdk.ProvidedCapability{
+		emit(wordFile, true),
+		emit(wordShellHook, true),
+		emit(wordShellSnippet, true),
+		emit(wordServicePackaged, true),
+		emit(wordServiceCustom, true),
+		emit(wordRepoChange, true),
+		emit(wordReboot, false),
+		emit(wordSystemPackages, true),
+		emit(wordBuilder, true),
+		emit(wordLocalPkgInstall, true),
+		emit(wordOp, true),
+		// extract (C1.7) is deploy-only (the container build emits extract stages directly,
+		// never an ExtractStep), so Emits=false like reboot.
+		emit(wordExtract, false),
+		// oci-dispatch (K5-A item 2) always attempts to emit — the per-target Emits gate lives
+		// INSIDE the dispatch (dispatchClassStep consults the TARGET's own declared contract via
+		// DescribeProvider), not on this wrapper capability itself.
+		emit(wordOCIDispatch, true),
+	},
 		schemaFS)
 }
 
