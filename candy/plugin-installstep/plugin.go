@@ -69,8 +69,6 @@ import (
 //go:embed schema/*.cue
 var schemaFS embed.FS
 
-const calver = "2026.203.0900"
-
 // opEmit mirrors charly's OpEmit selector ("emit"); opExecute mirrors charly's OpExecute
 // selector ("execute"). This plugin serves BOTH legs of the compiler-emitted InstallStep
 // kinds: the BUILD-context emit leg (OpEmit — the pod-overlay Containerfile fragment) AND the
@@ -145,7 +143,7 @@ func NewMeta() pb.PluginMetaServer {
 			StepContract: &sdk.StepContract{Scope: spec.ScopeSystem, Venue: 0, Gate: "", Emits: emits},
 		}
 	}
-	return sdk.NewMeta(calver,
+	return sdk.NewMeta(
 		[]sdk.ProvidedCapability{
 			emit(wordFile, true),
 			emit(wordShellHook, true),
