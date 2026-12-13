@@ -49,7 +49,7 @@ there is no authored `plugin:` step.
 - `candy/plugin-installstep/` — the plugin module: `plugin.go`, `oci_dispatch.go`,
   `schema/installstep.cue`, `cmd/serve/main.go`.
 - `candy/plugin-installstep/charly.yml` — the `plugin-installstep:` candy entity.
-- `charly.yml` — the root project manifest (`discover: candy`).
+- `charly.yml` — the root project manifest (`discover: candy`, `plugin:`).
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 
 ## Related
