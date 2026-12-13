@@ -3,8 +3,8 @@
 Standalone plugin repo for the compiler-emitted builtin `InstallStep` kinds
 (`class:step`). The plugin is a Go module at `candy/plugin-installstep/` (module
 path `github.com/opencharly/plugin-installstep/candy/plugin-installstep`); the
-root `charly.yml` only declares `discover: candy` so the repo is a project and
-its candy is scanned.
+root `charly.yml` declares `discover: candy`, so the repo is a project and
+its candy is scanned, and in `plugin:` the plugins its documents use.
 
 Canonical files:
 
